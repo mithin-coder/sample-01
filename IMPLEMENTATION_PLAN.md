@@ -12,6 +12,10 @@ and survives an app restart.
 
 ## 2. Screens and navigation
 
+Feature set is **frozen** to these seven, in this priority order:
+Dashboard (daily check + notify) → Products → Scan → Add/Edit → Product detail →
+Reminders → Settings.
+
 | # | Screen | What it shows |
 |---|---|---|
 | 1 | Dashboard | Counts: expired / expiring in 7 days / fresh. Quick "expiring soon" list. |
@@ -44,6 +48,8 @@ Product
 - **No backend / no login** in v1 — the app is fully offline. Sync is a future item.
 - **Derived status** (not stored): `expired` (< today), `expiring` (≤ lead time, default
   7 days), `fresh`.
+- **Daily check**: on app open (once per day) recompute statuses, build today's list, and fire
+  one digest reminder if there is anything to report. A `lastCheckedDate` flag prevents repeats.
 
 ## 4. Theme and structure
 
@@ -88,8 +94,8 @@ test/
 | M2 | `Product` model, Hive repository, seed data, unit tests for model + date utils | `02-products-list.png` |
 | M3 | Products screen (list, search, category filter, expiry badges) + add/edit/delete form | `03-add-product.png` |
 | M4 | Barcode scan screen (`mobile_scanner`) → prefill form; manual date entry fallback | `04-scan-product.png` |
-| M5 | Reminders: urgency grouping, local notifications (`flutter_local_notifications`, Android) + in-app reminder list | `05-reminders.png` |
-| M6 | Dashboard summary, settings (theme, lead time, clear data), polish, empty states | `06-dashboard.png` |
+| M5 | Reminders: urgency grouping, **daily digest notification** (`flutter_local_notifications`, Android) + in-app reminder list | `05-reminders.png` |
+| M6 | Dashboard daily check-in (today card + counts), settings (theme, lead time, clear data), polish, empty states | `06-dashboard.png` |
 
 Each milestone is one working, commit-ready increment (split if it grows too big).
 
