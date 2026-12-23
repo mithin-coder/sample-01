@@ -11,6 +11,9 @@ abstract class ProductRepository {
 
   Future<void> delete(String id);
 
+  /// Removes every stored product.
+  Future<void> deleteAll();
+
   /// Inserts [seeds] only when the store is empty (first run).
   Future<void> seedIfEmpty(List<Product> seeds);
 }
