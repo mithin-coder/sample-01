@@ -18,6 +18,21 @@ Product _sample() {
   );
 }
 
+Product _product(String name, int days) {
+  final DateTime now = DateTime.now();
+  return Product(
+    id: name,
+    name: name,
+    expiryDate: now.add(Duration(days: days)),
+    createdAt: now,
+  );
+}
+
+Future<void> _openProducts(WidgetTester tester) async {
+  await tester.tap(find.text('Products').last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('app shell starts on the dashboard with bottom navigation',
       (WidgetTester tester) async {
@@ -38,11 +53,16 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Products').last);
-    await tester.pumpAndSettle();
+    await _openProducts(tester);
 
     expect(find.text('Milk'), findsOneWidget);
-    expect(find.textContaining('Food'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ListTile),
+        matching: find.textContaining('Food'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(ExpiryBadge), findsOneWidget);
   });
 
@@ -52,9 +72,68 @@ void main() {
       ExpiryAlertApp(repository: InMemoryProductRepository()),
     );
 
-    await tester.tap(find.text('Products').last);
-    await tester.pumpAndSettle();
+    await _openProducts(tester);
 
     expect(find.text('No products yet'), findsOneWidget);
+  });
+
+  testWidgets('search filters the product list',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ExpiryAlertApp(
+        repository: InMemoryProductRepository(<Product>[
+          _sample(),
+          _product('Bread', 5),
+        ]),
+      ),
+    );
+
+    await _openProducts(tester);
+    await tester.enterText(find.byType(TextField).first, 'Milk');
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: find.byType(ListTile), matching: find.text('Milk')),
+      findsOneWidget,
+    );
+    expect(find.text('Bread'), findsNothing);
+  });
+
+  testWidgets('can add a product through the form',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ExpiryAlertApp(repository: InMemoryProductRepository()),
+    );
+
+    await _openProducts(tester);
+    await tester.tap(find.byTooltip('Add product'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'Butter');
+    await tester.tap(find.text('Save product'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Butter'), findsOneWidget);
+  });
+
+  testWidgets('editing a product updates it in place',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ExpiryAlertApp(
+        repository: InMemoryProductRepository(<Product>[_sample()]),
+      ),
+    );
+
+    await _openProducts(tester);
+    await tester.tap(find.text('Milk'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit product'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).first, 'Oat milk');
+    await tester.tap(find.text('Save product'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Oat milk'), findsOneWidget);
+    expect(find.text('Milk'), findsNothing);
   });
 }
