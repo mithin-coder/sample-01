@@ -31,6 +31,11 @@ class InMemoryProductRepository implements ProductRepository {
   }
 
   @override
+  Future<void> deleteAll() async {
+    _items.clear();
+  }
+
+  @override
   Future<void> seedIfEmpty(List<Product> seeds) async {
     if (_items.isNotEmpty) return;
     for (final Product p in seeds) {
