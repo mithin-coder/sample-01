@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants.dart';
 import 'core/theme/app_theme.dart';
+import 'data/repositories/product_repository.dart';
 import 'widgets/app_scaffold.dart';
 
 /// Root widget of Expiry Alert.
 class ExpiryAlertApp extends StatelessWidget {
-  const ExpiryAlertApp({super.key});
+  const ExpiryAlertApp({super.key, required this.repository});
+
+  final ProductRepository repository;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +19,7 @@ class ExpiryAlertApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      home: const AppScaffold(),
+      home: AppScaffold(repository: repository),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/repositories/product_repository.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/products/products_screen.dart';
 import '../features/reminders/reminders_screen.dart';
@@ -8,7 +9,9 @@ import '../features/settings/settings_screen.dart';
 
 /// The app shell: app bar, bottom navigation and the central Scan action.
 class AppScaffold extends StatefulWidget {
-  const AppScaffold({super.key});
+  const AppScaffold({super.key, required this.repository});
+
+  final ProductRepository repository;
 
   @override
   State<AppScaffold> createState() => _AppScaffoldState();
@@ -24,11 +27,11 @@ class _AppScaffoldState extends State<AppScaffold> {
     'Settings',
   ];
 
-  static const List<Widget> _screens = <Widget>[
-    DashboardScreen(),
-    ProductsScreen(),
-    RemindersScreen(),
-    SettingsScreen(),
+  late final List<Widget> _screens = <Widget>[
+    const DashboardScreen(),
+    ProductsScreen(repository: widget.repository),
+    const RemindersScreen(),
+    const SettingsScreen(),
   ];
 
   Future<void> _openScan() async {
