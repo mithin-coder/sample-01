@@ -34,6 +34,9 @@ class HiveProductRepository implements ProductRepository {
   Future<void> delete(String id) => _box.delete(id);
 
   @override
+  Future<void> deleteAll() => _box.clear();
+
+  @override
   Future<void> seedIfEmpty(List<Product> seeds) async {
     if (_box.isNotEmpty) return;
     for (final Product p in seeds) {
