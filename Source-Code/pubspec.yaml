@@ -38,6 +38,8 @@ dependencies:
   hive_ce: ^2.26.2
   hive_ce_flutter: ^2.6.2
   uuid: ^4.7.0
+  mobile_scanner: ^7.5.1
+  flutter_local_notifications: ^23.2.0
 
 dev_dependencies:
   flutter_test:
